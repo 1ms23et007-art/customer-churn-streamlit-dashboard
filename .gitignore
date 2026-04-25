@@ -1,0 +1,17 @@
+# Python cache
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables
+.env
+
+# Raw data
+data/raw/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/

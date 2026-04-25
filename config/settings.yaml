@@ -1,0 +1,89 @@
+# Project Configuration
+
+project:
+  name: "Customer Churn Prediction"
+  version: "1.0.0"
+  description: "Telco Customer Churn Analysis and Prediction"
+
+data:
+  # Kaggle dataset URL
+  kaggle_url: "https://www.kaggle.com/datasets/blastchar/telco-customer-churn"
+  filename: "WA_Fn-UseC_-Telco-Customer-Churn.csv"
+  
+  # Local paths
+  raw_data_path: "data/raw"
+  processed_data_path: "data/processed"
+  
+  # Column names
+  target_column: "Churn"
+  id_column: "customerID"
+
+preprocessing:
+  # Handle missing values
+  handle_missing: "median"  # Options: mean, median, mode, drop
+  
+  # Encoding methods
+  categorical_encoding: "label"  # Options: label, onehot
+  binary_columns: ["Partner", "Dependents", "PhoneService", "PaperlessBilling"]
+  
+  # Feature engineering
+  create_tenure_group: true
+  tenure_bins: [0, 12, 24, 48, 72]
+  tenure_labels: ["0-12", "12-24", "24-48", "48+"]
+
+eda:
+  # Visualization settings
+  figure_size: [12, 8]
+  style: "seaborn"
+  color_palette: "husl"
+  
+  # Analysis settings
+  show_correlation: true
+  correlation_threshold: 0.3
+
+models:
+  # Model configurations
+  logistic_regression:
+    enabled: true
+    params:
+      max_iter: 1000
+      random_state: 42
+
+  decision_tree:
+    enabled: true
+    params:
+      max_depth: 10
+      random_state: 42
+
+  random_forest:
+    enabled: true
+    params:
+      n_estimators: 100
+      max_depth: 10
+      random_state: 42
+
+  # Train/test split
+  test_size: 0.2
+  random_state: 42
+
+evaluation:
+  metrics:
+    - "accuracy"
+    - "precision"
+    - "recall"
+    - "f1"
+    - "roc_auc"
+  
+  # Cross-validation
+  cv_folds: 5
+
+output:
+  # Output paths
+  models_path: "models"
+  plots_path: "plots"
+  reports_path: "reports"
+  
+  # Save settings
+  save_models: true
+  save_plots: true
+  save_reports: true
