@@ -1,24 +1,7 @@
-# Data Analysis & ML Dependencies
-pandas>=1.5.0
-numpy>=1.23.0
-matplotlib>=3.6.0
-seaborn>=0.12.0
-scikit-learn>=1.2.0
-
-# Streamlit Dashboard
-streamlit>=1.24.0
-
-# Jupyter
-jupyter>=1.0.0
-ipykernel>=6.0.0
-
-# Utilities
-python-dotenv>=1.0.0
-pyyaml>=6.0
-requests>=2.28.0
-
-# Optional: For better visualizations
-plotly>=5.10.0
-
-# Optional: For model explainability
-shap>=0.41.0
+streamlit
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+joblib
