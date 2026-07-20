@@ -278,3 +278,4 @@ if __name__ == "__main__":
     
     # Perform EDA
     results = perform_eda(cleaned_df)
+    

@@ -1,7 +1,7 @@
 """
 Customer Churn Prediction - Advanced Streamlit Dashboard
 =========================================================
-A comprehensive, interactive dashboard for churn analysis, 
+A comprehensive, interactive dashboard for churn analysis,
 model training, and live prediction.
 """
 
@@ -28,112 +28,183 @@ from pathlib import Path
 
 st.set_page_config(
     page_title="Customer Churn Prediction",
-    page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# Custom CSS for aesthetic styling
+# Custom CSS: clean black & white two-tone design.
+# Widget chrome (selectbox, slider, dataframe grid, etc.) is kept light via
+# .streamlit/config.toml so its default text stays readable against our
+# overrides here regardless of the viewer's OS light/dark preference.
 st.markdown("""
 <style>
-            
+
 /* ===== HIDE DEFAULT MULTIPAGE NAV (app / eda) ===== */
 [data-testid="stSidebarNav"] {
     display: none;
 }
-            
-/* ===== MAIN APP BACKGROUND ===== */
+
+/* ===== MAIN APP BACKGROUND: white surface, black text ===== */
 .stApp {
     background: #ffffff;
-    color: #111111;
+    color: #000000;
     font-family: 'Segoe UI', sans-serif;
 }
 
-/* ===== SIDEBAR ===== */
+.block-container {
+    padding-top: 2rem;
+    max-width: 1100px;
+}
+
+/* ===== SIDEBAR: black surface, white text ===== */
 [data-testid="stSidebar"] {
-    background: #f5f5f5;
+    background: #000000;
 }
 
-/* ===== HEADINGS ===== */
-h1, h2, h3 {
-    color: #111111 !important;
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] span,
+[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {
+    color: #ffffff !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+    color: #999999 !important;
     font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.05em;
 }
 
-/* ===== PARAGRAPH TEXT ===== */
-p, span, div {
-    color: #222222 !important;
-    opacity: 1 !important;
+[data-testid="stSidebar"] .stRadio label {
+    padding: 4px 0;
 }
 
-/* ===== METRICS (THIS FIXES YOUR FADED TEXT ISSUE) ===== */
+[data-testid="stSidebar"] hr {
+    border-color: #333333;
+}
+
+/* Sidebar status alerts keep their own light background, so force dark text
+   (not the blanket white above) to stay readable on that light surface. */
+[data-testid="stSidebar"] .stAlert p {
+    color: #000000 !important;
+}
+
+/* ===== HEADINGS: black text on the white surface ===== */
+h1, h2, h3, h4 {
+    color: #000000 !important;
+    font-weight: 700;
+}
+
+/* ===== BODY TEXT ===== */
+.stApp p, .stApp span, .stApp li {
+    color: #1a1a1a;
+}
+
+hr {
+    border-color: #dddddd;
+}
+
+/* ===== METRICS: white card, black border/text ===== */
 [data-testid="stMetric"] {
     background: #ffffff;
-    border: 1px solid #e0e0e0;
-    padding: 15px;
-    border-radius: 10px;
+    border: 1px solid #000000;
+    padding: 18px;
+    border-radius: 4px;
 }
 
 [data-testid="stMetricLabel"] {
-    color: #333333 !important;
-    font-weight: 500;
+    color: #555555 !important;
+    font-weight: 600;
 }
 
 [data-testid="stMetricValue"] {
     color: #000000 !important;
     font-size: 28px;
-    font-weight: bold;
+    font-weight: 700;
 }
 
-/* ===== BUTTONS FINAL FIX ===== */
+/* ===== BUTTONS: black fill, white text ===== */
 .stButton > button {
-    background-color: #111111 !important;
+    background-color: #000000 !important;
     color: #ffffff !important;
-    border-radius: 10px !important;
-    border: 1px solid #111111 !important;
+    border-radius: 4px !important;
+    border: 1px solid #000000 !important;
     font-weight: 600 !important;
     padding: 12px !important;
     opacity: 1 !important;
+    transition: background-color 0.15s ease;
 }
 
-/* Force ALL inner text to white */
 .stButton > button * {
     color: #ffffff !important;
-    fill: #ffffff !important;   /* fixes emoji/icon */
+    fill: #ffffff !important;
     opacity: 1 !important;
 }
 
-/* Hover (subtle, not invisible) */
 .stButton > button:hover {
     background-color: #333333 !important;
     color: #ffffff !important;
     border: 1px solid #333333 !important;
 }
+
 /* ===== DATAFRAMES ===== */
 [data-testid="stDataFrame"] {
-    border: 1px solid #dddddd;
+    border: 1px solid #000000;
+    border-radius: 4px;
+    overflow: hidden;
 }
 
 /* ===== TABS ===== */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 4px;
+}
+
 .stTabs [data-baseweb="tab"] {
-    color: #333;
+    color: #000000;
+    background: #ffffff;
+    border-radius: 4px 4px 0 0;
+    border: 1px solid #000000;
+    border-bottom: none;
+    padding: 8px 16px;
 }
 
-/* ===== ALERT BOXES ===== */
-.stAlert {
-    background: #f9f9f9;
-    border: 1px solid #dddddd;
-    color: #111;
+.stTabs [data-baseweb="tab"] p {
+    color: #000000 !important;
 }
 
-/* ===== INFO/SUCCESS/WARNING TEXT FIX ===== */
-.stInfo, .stSuccess, .stWarning, .stError {
-    color: #111111 !important;
+.stTabs [aria-selected="true"] {
+    color: #ffffff !important;
+    background: #000000 !important;
+    font-weight: 600;
 }
 
-/* ===== REMOVE FADED TEXT IN HERO SECTION ===== */
-.hero-text {
-    color: #222 !important;
+.stTabs [aria-selected="true"] p {
+    color: #ffffff !important;
+}
+
+/* ===== ALERT BOXES: white surface, black border/text, on the main area ===== */
+.stApp .stAlert {
+    border-radius: 4px;
+    border: 1px solid #000000 !important;
+    background: #ffffff !important;
+}
+
+.stApp .stAlert p {
+    color: #000000 !important;
+}
+
+/* ===== HERO SECTION (dark banner block): text must stay light regardless
+   of the generic .stApp p rule below, since these live on a black background ===== */
+.hero-banner h1 {
+    color: #ffffff !important;
+}
+
+.hero-banner p.hero-text {
+    color: #cccccc !important;
     opacity: 1 !important;
 }
 
@@ -170,14 +241,14 @@ def preprocess_for_ml(df):
     # Exclude non-feature columns
     exclude_cols = ['customerID', 'tenure_group']
     feature_cols = [c for c in df.columns if c not in exclude_cols + ['Churn']]
-    
+
     # Select numeric columns
     X = df[feature_cols].select_dtypes(include=['int64', 'float64'])
     y = df['Churn']
-    
+
     # Handle NaN
     X = X.fillna(X.median())
-    
+
     return X, y
 
 def train_model(model_type, X_train, y_train, X_test, y_test):
@@ -188,13 +259,13 @@ def train_model(model_type, X_train, y_train, X_test, y_test):
         'Random Forest': RandomForestClassifier(n_estimators=100, max_depth=10, random_state=42, class_weight='balanced', n_jobs=-1),
         'Gradient Boosting': GradientBoostingClassifier(n_estimators=100, max_depth=5, learning_rate=0.1, random_state=42)
     }
-    
+
     model = models[model_type]
     model.fit(X_train, y_train)
-    
+
     y_pred = model.predict(X_test)
     y_prob = model.predict_proba(X_test)[:, 1]
-    
+
     metrics = {
         'accuracy': accuracy_score(y_test, y_pred),
         'precision': precision_score(y_test, y_pred),
@@ -202,7 +273,7 @@ def train_model(model_type, X_train, y_train, X_test, y_test):
         'f1': f1_score(y_test, y_pred),
         'roc_auc': roc_auc_score(y_test, y_prob)
     }
-    
+
     return model, metrics, y_pred, y_prob
 
 def get_feature_importance(model, feature_names):
@@ -216,55 +287,55 @@ def get_feature_importance(model, feature_names):
     return None
 # Initialize page state
 if "page" not in st.session_state:
-    st.session_state.page = "🏠 Home"
+    st.session_state.page = "Home"
 
 # ============================================================
 # SIDEBAR NAVIGATION
 # ============================================================
 
 st.sidebar.markdown("""
-<div style="text-align: center; padding: 20px;">
-    <h2 style="color: #00d4ff; margin-bottom: 5px;">📊</h2>
-    <h3 style="color: #00d4ff; margin: 0;">Churn Prediction</h3>
-    <p style="color: #888; font-size: 12px;">Advanced Analytics Dashboard</p>
+<div style="text-align: center; padding: 20px 0 24px; border-bottom: 1px solid #333333;">
+    <h3 style="color: #ffffff !important; margin: 0; letter-spacing: 0.02em;">Churn Prediction</h3>
+    <p style="color: #999999 !important; font-size: 12px; margin-top: 4px;">Analytics Dashboard</p>
 </div>
 """, unsafe_allow_html=True)
 
 page = st.sidebar.radio(
     "Navigation",
-    ["🏠 Home", "📈 EDA", "🤖 Model Training", "🎯 Live Prediction", "💡 Insights"],
-    index=["🏠 Home", "📈 EDA", "🤖 Model Training", "🎯 Live Prediction", "💡 Insights"].index(st.session_state.page)
+    ["Home", "EDA", "Model Training", "Live Prediction", "Insights"],
+    index=["Home", "EDA", "Model Training", "Live Prediction", "Insights"].index(st.session_state.page)
 )
 
 st.session_state.page = page
 
 st.sidebar.markdown("---")
-st.sidebar.markdown("### 📁 Data Status")
+st.sidebar.markdown("### Data Status")
 df = load_data()
 if df is not None:
-    st.sidebar.success(f"✅ Data Loaded: {df.shape[0]} rows")
+    st.sidebar.success(f"Data loaded: {df.shape[0]} rows")
 else:
-    st.sidebar.error("❌ No data found")
+    st.sidebar.error("No data found")
     st.stop()
 
 # ============================================================
 # HOME PAGE
 # ============================================================
 
-if page == "🏠 Home":
+if page == "Home":
     st.markdown("""
-    <div style="text-align: center; padding: 40px 20px;">
-        <h1 style="font-size: 48px; margin-bottom: 20px;">📊 Customer Churn Prediction</h1>
-        <p style="font-size: 20px; color: #333; max-width: 800px; margin: 0 auto;">
-            An advanced analytics dashboard for predicting customer churn using 
+    <div class="hero-banner" style="text-align: center; padding: 40px 20px; background: #000000;
+                border-radius: 4px; margin-bottom: 8px;">
+        <h1 style="font-size: 40px; margin-bottom: 16px;">Customer Churn Prediction</h1>
+        <p class="hero-text" style="font-size: 18px; max-width: 760px; margin: 0 auto;">
+            An analytics dashboard for predicting customer churn using
             machine learning. Explore data, train models, and make predictions.
         </p>
     </div>
     """, unsafe_allow_html=True)
-    
+
     # Quick Stats
     col1, col2, col3, col4 = st.columns(4)
-    
+
     with col1:
         st.metric("Total Customers", f"{df.shape[0]:,}", delta=None)
     with col2:
@@ -274,42 +345,42 @@ if page == "🏠 Home":
         st.metric("Features", df.shape[1], delta=None)
     with col4:
         st.metric("Services", 21, delta=None)
-    
+
     st.markdown("---")
-    
+
     # Quick Actions
-    st.markdown("### 🚀 Quick Actions")
+    st.markdown("### Quick Actions")
     col1, col2, col3 = st.columns(3)
-    
+
     with col1:
-        if st.button("📈 Explore Data (EDA)", use_container_width=True):
-            st.session_state.page = "📈 EDA"
+        if st.button("Explore Data (EDA)", use_container_width=True):
+            st.session_state.page = "EDA"
 
     with col2:
-        if st.button("🤖 Train Models", use_container_width=True):
-            st.session_state.page = "🤖 Model Training"
+        if st.button("Train Models", use_container_width=True):
+            st.session_state.page = "Model Training"
 
     with col3:
-        if st.button("🎯 Make Prediction", use_container_width=True):
-            st.session_state.page = "🎯 Live Prediction"
+        if st.button("Make Prediction", use_container_width=True):
+            st.session_state.page = "Live Prediction"
     # Recent Activity
     st.markdown("---")
-    st.markdown("### 📋 Project Summary")
-    
+    st.markdown("### Project Summary")
+
     col1, col2 = st.columns(2)
-    
+
     with col1:
         st.info("""
-        **📁 Project Structure**
+        **Project Structure**
         - data/raw/ - Original dataset
         - data/processed/ - Cleaned data
         - plots/ - Visualizations
         - models/ - Trained models
         """)
-    
+
     with col2:
         st.info("""
-        **🔧 Features Analyzed**
+        **Features Analyzed**
         - Customer demographics
         - Service subscriptions
         - Account information
@@ -321,41 +392,41 @@ if page == "🏠 Home":
 # EDA PAGE
 # ============================================================
 
-elif page == "📈 EDA":
-    st.title("📈 Exploratory Data Analysis")
-    
+elif page == "EDA":
+    st.title("Exploratory Data Analysis")
+
     # Load raw data for original values
     raw_df = load_raw_data()
     if raw_df is None:
         raw_df = df
-    
+
     # Tab structure for EDA
-    tab1, tab2, tab3, tab4 = st.tabs(["📊 Overview", "👥 Demographics", "💰 Charges", "🔗 Correlations"])
-    
+    tab1, tab2, tab3, tab4 = st.tabs(["Overview", "Demographics", "Charges", "Correlations"])
+
     with tab1:
         st.markdown("### Dataset Overview")
-        
+
         col1, col2 = st.columns(2)
-        
+
         with col1:
             st.markdown("#### Data Shape")
             st.write(f"**Rows:** {df.shape[0]}")
             st.write(f"**Columns:** {df.shape[1]}")
-        
+
         with col2:
             st.markdown("#### Data Types")
             st.write(f"**Numeric:** {len(df.select_dtypes(include=['int64', 'float64']).columns)}")
             st.write(f"**Categorical:** {len(df.select_dtypes(include=['object']).columns)}")
-        
+
         st.markdown("---")
         st.markdown("#### Sample Data")
         st.dataframe(df.head(10), use_container_width=True)
-    
+
     with tab2:
         st.markdown("### Customer Demographics")
-        
+
         col1, col2 = st.columns(2)
-        
+
         with col1:
             st.markdown("#### Gender Distribution")
             if 'gender' in raw_df.columns:
@@ -370,7 +441,7 @@ elif page == "📈 EDA":
                     ax.annotate(f'{int(height)}', xy=(bar.get_x() + bar.get_width() / 2, height),
                                xytext=(0, 3), textcoords="offset points", ha='center')
                 st.pyplot(fig)
-        
+
         with col2:
             st.markdown("#### Churn by Gender")
             if 'gender' in raw_df.columns and 'Churn' in raw_df.columns:
@@ -385,11 +456,11 @@ elif page == "📈 EDA":
                     ax.annotate(f'{height:.1f}%', xy=(bar.get_x() + bar.get_width() / 2, height),
                                xytext=(0, 3), textcoords="offset points", ha='center')
                 st.pyplot(fig)
-        
+
         st.markdown("---")
-        
+
         col1, col2 = st.columns(2)
-        
+
         with col1:
             st.markdown("#### Partner & Dependents")
             if 'Partner' in raw_df.columns:
@@ -399,7 +470,7 @@ elif page == "📈 EDA":
                       colors=['#667eea', '#764ba2'])
                 ax.set_title('Partner Distribution')
                 st.pyplot(fig)
-        
+
         with col2:
             st.markdown("#### Senior Citizen")
             if 'SeniorCitizen' in raw_df.columns:
@@ -409,12 +480,12 @@ elif page == "📈 EDA":
                 ax.pie(sc_counts.values, labels=['No', 'Yes'], autopct='%1.1f%%', colors=colors)
                 ax.set_title('Senior Citizen Distribution')
                 st.pyplot(fig)
-    
+
     with tab3:
         st.markdown("### Charges Analysis")
-        
+
         col1, col2 = st.columns(2)
-        
+
         with col1:
             st.markdown("#### Monthly Charges Distribution")
             if 'MonthlyCharges' in df.columns:
@@ -426,7 +497,7 @@ elif page == "📈 EDA":
                 ax.set_title('Monthly Charges Distribution')
                 ax.legend()
                 st.pyplot(fig)
-        
+
         with col2:
             st.markdown("#### Total Charges Distribution")
             if 'TotalCharges' in df.columns:
@@ -438,11 +509,11 @@ elif page == "📈 EDA":
                 ax.set_title('Total Charges Distribution')
                 ax.legend()
                 st.pyplot(fig)
-        
+
         st.markdown("---")
-        
+
         col1, col2 = st.columns(2)
-        
+
         with col1:
             st.markdown("#### Churn by Monthly Charges")
             if 'MonthlyCharges' in df.columns and 'Churn' in df.columns:
@@ -456,7 +527,7 @@ elif page == "📈 EDA":
                 ax.set_title('Monthly Charges by Churn Status')
                 ax.legend()
                 st.pyplot(fig)
-        
+
         with col2:
             st.markdown("#### Churn by Tenure")
             if 'tenure' in df.columns and 'Churn' in df.columns:
@@ -476,23 +547,23 @@ elif page == "📈 EDA":
                     ax.annotate(f'{height:.1f}%', xy=(bar.get_x() + bar.get_width() / 2, height),
                                xytext=(0, 3), textcoords="offset points", ha='center')
                 st.pyplot(fig)
-    
+
     with tab4:
         st.markdown("### Feature Correlations")
-        
+
         # Correlation heatmap
         numeric_df = df.select_dtypes(include=['int64', 'float64'])
         corr_matrix = numeric_df.corr()
-        
+
         fig, ax = plt.subplots(figsize=(14, 12))
         mask = np.triu(np.ones_like(corr_matrix, dtype=bool))
         sns.heatmap(corr_matrix, mask=mask, annot=True, fmt='.2f', cmap='RdBu_r',
                    center=0, square=True, linewidths=0.5, cbar_kws={"shrink": 0.8}, ax=ax)
         ax.set_title('Feature Correlation Heatmap', fontsize=14)
         st.pyplot(fig)
-        
+
         st.markdown("---")
-        
+
         # Top correlations with Churn
         st.markdown("#### Top Correlations with Churn")
         if 'Churn' in corr_matrix.columns:
@@ -504,24 +575,24 @@ elif page == "📈 EDA":
 # MODEL TRAINING PAGE
 # ============================================================
 
-elif page == "🤖 Model Training":
-    st.title("🤖 Model Training & Comparison")
-    
+elif page == "Model Training":
+    st.title("Model Training & Comparison")
+
     st.markdown("Train and compare multiple machine learning models to find the best predictor for customer churn.")
-    
+
     # Prepare data
     X, y = preprocess_for_ml(df)
-    
+
     # Split data
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
-    
+
     st.markdown("---")
-    
+
     # Model selection
     st.markdown("### Select Models to Train")
-    
+
     col1, col2, col3, col4 = st.columns(4)
-    
+
     with col1:
         train_lr = st.checkbox("Logistic Regression", value=True)
     with col2:
@@ -530,44 +601,44 @@ elif page == "🤖 Model Training":
         train_rf = st.checkbox("Random Forest", value=True)
     with col4:
         train_gb = st.checkbox("Gradient Boosting", value=True)
-    
+
     # Train button
-    if st.button("🚀 Train Models", type="primary"):
+    if st.button("Train Models", type="primary"):
         results = {}
-        
+
         progress_bar = st.progress(0)
         status_text = st.empty()
-        
+
         if train_lr:
             status_text.text("Training Logistic Regression...")
             model, metrics, _, _ = train_model("Logistic Regression", X_train, y_train, X_test, y_test)
             results['Logistic Regression'] = {'model': model, 'metrics': metrics}
             progress_bar.progress(25)
-        
+
         if train_dt:
             status_text.text("Training Decision Tree...")
             model, metrics, _, _ = train_model("Decision Tree", X_train, y_train, X_test, y_test)
             results['Decision Tree'] = {'model': model, 'metrics': metrics}
             progress_bar.progress(50)
-        
+
         if train_rf:
             status_text.text("Training Random Forest...")
             model, metrics, _, _ = train_model("Random Forest", X_train, y_train, X_test, y_test)
             results['Random Forest'] = {'model': model, 'metrics': metrics}
             progress_bar.progress(75)
-        
+
         if train_gb:
             status_text.text("Training Gradient Boosting...")
             model, metrics, _, _ = train_model("Gradient Boosting", X_train, y_train, X_test, y_test)
             results['Gradient Boosting'] = {'model': model, 'metrics': metrics}
             progress_bar.progress(100)
-        
-        status_text.text("✅ Training complete!")
-        
+
+        status_text.text("Training complete.")
+
         # Display results
         st.markdown("---")
-        st.markdown("### 📊 Model Comparison")
-        
+        st.markdown("### Model Comparison")
+
         # Create comparison dataframe
         comparison_data = []
         for name, result in results.items():
@@ -580,19 +651,19 @@ elif page == "🤖 Model Training":
                 'F1-Score': f"{m['f1']:.4f}",
                 'ROC-AUC': f"{m['roc_auc']:.4f}"
             })
-        
+
         comparison_df = pd.DataFrame(comparison_data)
         st.dataframe(comparison_df, use_container_width=True)
-        
+
         # Find best model
         best_model = max(results.items(), key=lambda x: x[1]['metrics']['roc_auc'])
-        
+
         st.markdown("---")
-        st.markdown(f"### 🏆 Best Model: {best_model[0]}")
-        
+        st.markdown(f"### Best Model: {best_model[0]}")
+
         col1, col2, col3, col4, col5 = st.columns(5)
         metrics = best_model[1]['metrics']
-        
+
         with col1:
             st.metric("Accuracy", f"{metrics['accuracy']:.2%}")
         with col2:
@@ -603,11 +674,11 @@ elif page == "🤖 Model Training":
             st.metric("F1-Score", f"{metrics['f1']:.2%}")
         with col5:
             st.metric("ROC-AUC", f"{metrics['roc_auc']:.2%}")
-        
+
         # Feature importance
         st.markdown("---")
-        st.markdown("### 🔍 Feature Importance")
-        
+        st.markdown("### Feature Importance")
+
         if best_model[0] in ['Decision Tree', 'Random Forest', 'Gradient Boosting']:
             importance = get_feature_importance(best_model[1]['model'], X.columns)
             if importance is not None:
@@ -619,27 +690,28 @@ elif page == "🤖 Model Training":
                 ax.set_title('Top 15 Feature Importance')
                 ax.invert_yaxis()
                 st.pyplot(fig)
-        
+
         # Save best model
         os.makedirs('models', exist_ok=True)
         model_path = f"models/{best_model[0].replace(' ', '_')}_model.pkl"
+        joblib.dump(best_model[1]['model'], model_path)
         joblib.dump(X.columns.tolist(), "models/feature_columns.pkl")
-        st.success(f"✅ Model saved to: {model_path}")
+        st.success(f"Model saved to: {model_path}")
 
 # ============================================================
 # LIVE PREDICTION PAGE
 # ============================================================
 
-elif page == "🎯 Live Prediction":
-    st.title("🎯 Live Churn Prediction")
-    
+elif page == "Live Prediction":
+    st.title("Live Churn Prediction")
+
     st.markdown("Enter customer details to predict if they are likely to churn.")
-    
+
     st.markdown("---")
-    
+
     # Create input form
     col1, col2 = st.columns(2)
-    
+
     with col1:
         st.markdown("#### Customer Information")
         gender = st.selectbox("Gender", ["Male", "Female"])
@@ -647,7 +719,7 @@ elif page == "🎯 Live Prediction":
         partner = st.selectbox("Has Partner", ["No", "Yes"])
         dependents = st.selectbox("Has Dependents", ["No", "Yes"])
         tenure = st.slider("Tenure (months)", 0, 72, 12)
-    
+
     with col2:
         st.markdown("#### Services")
         phone_service = st.selectbox("Phone Service", ["No", "Yes"])
@@ -655,27 +727,27 @@ elif page == "🎯 Live Prediction":
         internet_service = st.selectbox("Internet Service", ["DSL", "Fiber optic", "No"])
         online_security = st.selectbox("Online Security", ["No", "Yes", "No internet service"])
         online_backup = st.selectbox("Online Backup", ["No", "Yes", "No internet service"])
-    
+
     col3, col4 = st.columns(2)
-    
+
     with col3:
         st.markdown("#### Account")
         contract = st.selectbox("Contract Type", ["Month-to-month", "One year", "Two year"])
         paperless_billing = st.selectbox("Paperless Billing", ["No", "Yes"])
-        payment_method = st.selectbox("Payment Method", 
+        payment_method = st.selectbox("Payment Method",
             ["Electronic check", "Mailed check", "Bank transfer (automatic)", "Credit card (automatic)"])
         monthly_charges = st.number_input("Monthly Charges ($)", min_value=0, max_value=200, value=70)
-    
+
     with col4:
         device_protection = st.selectbox("Device Protection", ["No", "Yes", "No internet service"])
         tech_support = st.selectbox("Tech Support", ["No", "Yes", "No internet service"])
         streaming_tv = st.selectbox("Streaming TV", ["No", "Yes", "No internet service"])
         streaming_movies = st.selectbox("Streaming Movies", ["No", "Yes", "No internet service"])
-    
+
     st.markdown("---")
-    
+
     # Prediction button
-    if st.button("🔮 Predict Churn", type="primary"):
+    if st.button("Predict Churn", type="primary"):
         # Prepare input data
         input_data = {
             'gender': 1 if gender == 'Male' else 0,
@@ -708,10 +780,10 @@ elif page == "🎯 Live Prediction":
                                   1 if streaming_tv == 'Yes' else 0,
                                   1 if streaming_movies == 'Yes' else 0])
         }
-        
+
         # Create DataFrame
         input_df = pd.DataFrame([input_data])
-        
+
         # Load feature columns used during training
         feature_columns_path = "models/feature_columns.pkl"
         if os.path.exists(feature_columns_path):
@@ -719,41 +791,41 @@ elif page == "🎯 Live Prediction":
         else:
             st.error("Feature columns file not found. Please ensure 'feature_columns.pkl' exists in the 'models' directory.")
             st.stop()
-        
+
         # Ensure columns match training data
         for col in X:
             if col not in input_df.columns:
                 input_df[col] = 0
-        
+
         input_df = input_df[X]
-        
+
         # Try to load best model
         model_path = "models/Random_Forest_model.pkl"
         if not os.path.exists(model_path):
             model_path = "models/Logistic_Regression_model.pkl"
-        
+
         if os.path.exists(model_path):
             model = joblib.load(model_path)
             prediction = model.predict(input_df)[0]
             probability = model.predict_proba(input_df)[0][1]
-            
+
             st.markdown("---")
-            
+
             col1, col2 = st.columns(2)
-            
+
             with col1:
                 if prediction == 1:
-                    st.error("### ⚠️ Customer Likely to CHURN!")
+                    st.error("### Customer Likely to CHURN")
                 else:
-                    st.success("### ✅ Customer Likely to STAY!")
-            
+                    st.success("### Customer Likely to STAY")
+
             with col2:
                 st.metric("Churn Probability", f"{probability:.1%}")
-            
+
             # Recommendations
             st.markdown("---")
-            st.markdown("### 💡 Recommendations")
-            
+            st.markdown("### Recommendations")
+
             if prediction == 1:
                 st.warning("""
                 - Offer a longer-term contract with discount
@@ -769,45 +841,45 @@ elif page == "🎯 Live Prediction":
                 - Build loyalty through rewards
                 """)
         else:
-            st.error("❌ No trained model found. Please go to Model Training page first.")
+            st.error("No trained model found. Please go to Model Training page first.")
 
 # ============================================================
 # INSIGHTS PAGE
 # ============================================================
 
-elif page == "💡 Insights":
-    st.title("💡 Key Insights & Recommendations")
-    
+elif page == "Insights":
+    st.title("Key Insights & Recommendations")
+
     # Calculate insights from data
     raw_df = load_raw_data()
     if raw_df is None:
         raw_df = df
-    
-    st.markdown("### 📊 Churn Analysis Summary")
-    
+
+    st.markdown("### Churn Analysis Summary")
+
     # Overall metrics
     col1, col2, col3 = st.columns(3)
-    
+
     with col1:
         total_customers = len(raw_df)
         st.metric("Total Customers", f"{total_customers:,}")
-    
+
     with col2:
         churned = raw_df[raw_df['Churn'] == 'Yes'] if 'Churn' in raw_df.columns else raw_df[raw_df['Churn'] == 1]
         churn_count = len(churned)
         st.metric("Churned Customers", f"{churn_count:,}")
-    
+
     with col3:
         churn_rate = (churn_count / total_customers) * 100
         st.metric("Churn Rate", f"{churn_rate:.1f}%")
-    
+
     st.markdown("---")
-    
+
     # Key insights
-    st.markdown("### 🔍 Key Findings")
-    
+    st.markdown("### Key Findings")
+
     col1, col2 = st.columns(2)
-    
+
     with col1:
         st.markdown("#### Contract Type Impact")
         if 'Contract' in raw_df.columns and 'Churn' in raw_df.columns:
@@ -823,7 +895,7 @@ elif page == "💡 Insights":
                            xytext=(0, 3), textcoords="offset points", ha='center')
             st.pyplot(fig)
             st.info("Month-to-month contracts have the highest churn rate. Consider offering incentives for longer contracts.")
-    
+
     with col2:
         st.markdown("#### Tenure Impact")
         if 'tenure' in raw_df.columns and 'Churn' in raw_df.columns:
@@ -843,11 +915,11 @@ elif page == "💡 Insights":
                            xytext=(0, 3), textcoords="offset points", ha='center')
             st.pyplot(fig)
             st.info("New customers (0-12 months) have higher churn. Focus on onboarding and early engagement.")
-    
+
     st.markdown("---")
-    
+
     col1, col2 = st.columns(2)
-    
+
     with col1:
         st.markdown("#### Payment Method Impact")
         if 'PaymentMethod' in raw_df.columns and 'Churn' in raw_df.columns:
@@ -862,7 +934,7 @@ elif page == "💡 Insights":
                 ax.annotate(f'{val:.1f}%', xy=(val, i), xytext=(5, 0), textcoords="offset points", va='center')
             st.pyplot(fig)
             st.warning("Electronic check users have highest churn. Encourage automatic payment methods.")
-    
+
     with col2:
         st.markdown("#### Service Impact")
         service_cols = ['OnlineSecurity', 'TechSupport', 'OnlineBackup']
@@ -872,7 +944,7 @@ elif page == "💡 Insights":
                 with_service = raw_df[(raw_df[col] == 'Yes')]['Churn'].apply(lambda x: x == 'Yes').mean() * 100
                 without_service = raw_df[(raw_df[col] == 'No')]['Churn'].apply(lambda x: x == 'Yes').mean() * 100
                 service_impact.append({'Service': col, 'With': with_service, 'Without': without_service})
-        
+
         if service_impact:
             service_df = pd.DataFrame(service_impact)
             fig, ax = plt.subplots(figsize=(8, 5))
@@ -887,14 +959,14 @@ elif page == "💡 Insights":
             ax.legend()
             st.pyplot(fig)
             st.info("Customers with security & support services have lower churn. Bundle these services.")
-    
+
     st.markdown("---")
-    
+
     # Recommendations
-    st.markdown("### 🎯 Strategic Recommendations")
-    
+    st.markdown("### Strategic Recommendations")
+
     col1, col2, col3 = st.columns(3)
-    
+
     with col1:
         st.success("""
         **1. Contract Optimization**
@@ -902,7 +974,7 @@ elif page == "💡 Insights":
         - Create loyalty rewards for 2-year contracts
         - Implement automatic renewal
         """)
-    
+
     with col2:
         st.info("""
         **2. Service Bundling**
@@ -910,7 +982,7 @@ elif page == "💡 Insights":
         - Offer family plans
         - Provide service upgrades
         """)
-    
+
     with col3:
         st.warning("""
         **3. Payment Improvement**
@@ -918,10 +990,10 @@ elif page == "💡 Insights":
         - Offer payment method discounts
         - Send payment reminders
         """)
-    
+
     st.markdown("---")
-    
-    st.markdown("### 📈 Next Steps")
+
+    st.markdown("### Next Steps")
     st.info("""
     1. **Implement retention programs** for high-risk customers
     2. **A/B test** contract pricing and terms
@@ -936,8 +1008,8 @@ elif page == "💡 Insights":
 
 st.markdown("---")
 st.markdown("""
-<div style="text-align: center; padding: 20px; color: #666;">
-    <p>📊 Customer Churn Prediction Dashboard | Built with Streamlit</p>
+<div style="text-align: center; padding: 20px; color: #666666;">
+    <p>Customer Churn Prediction Dashboard | Built with Streamlit</p>
     <p style="font-size: 12px;">© 2026 Data Analytics Project</p>
 </div>
 """, unsafe_allow_html=True)

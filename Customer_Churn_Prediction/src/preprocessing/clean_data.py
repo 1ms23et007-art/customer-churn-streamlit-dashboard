@@ -76,7 +76,7 @@ class DataCleaner:
                 
                 # Fill with median for tenure > 0
                 median_charge = self.df[self.df['tenure'] > 0]['TotalCharges'].median()
-                self.df['TotalCharges'].fillna(median_charge, inplace=True)
+                self.df['TotalCharges'] = self.df['TotalCharges'].fillna(median_charge)
                 print(f"\n✅ Filled TotalCharges missing values with median: ${median_charge:.2f}")
         else:
             print("✅ No missing values found!")

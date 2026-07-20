@@ -120,9 +120,10 @@ def create_sample_data(output_file: Path) -> pd.DataFrame:
     # Lower churn with tech support
     churn_prob += (np.array(data['TechSupport']) == 'Yes') * -0.08
     
-    # Normalize and create churn
+    # Normalize and create churn (sampled per-row from its own probability,
+    # so labels actually correlate with the features above)
     churn_prob = np.clip(churn_prob + 0.2, 0, 1)
-    data['Churn'] = np.random.choice(['Yes', 'No'], n_samples, p=[churn_prob.mean(), 1 - churn_prob.mean()])
+    data['Churn'] = np.where(np.random.random(n_samples) < churn_prob, 'Yes', 'No')
     
     df = pd.DataFrame(data)
     

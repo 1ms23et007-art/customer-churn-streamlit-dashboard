@@ -11,7 +11,7 @@ sys.path.insert(0, str(project_root))
 
 from src.data.download_data import download_data, load_data
 from src.preprocessing.clean_data import clean_data
-from src.analysis.eda import perform_eda
+from pages.eda import perform_eda
 from src.visualization.plots import create_visualizations
 from src.models.train_model import train_models
 
